@@ -54,4 +54,8 @@
 docker-compose pull
 docker-compose up -d --remove-orphans
 docker image prune
+
+# OR
+
+docker compose up -d --pull always && docker system prune --all --volumes
 ```
