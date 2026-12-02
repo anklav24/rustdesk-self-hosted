@@ -1,0 +1,6 @@
+FROM alpine:3.22 AS verify
+ADD https://github.com/kamuzon/rustdesk-server/releases/download/1.1.16-securetcp/hbbs-1.1.16-securetcp-x86_64-linux-musl /tmp/hbbs
+RUN echo '051cfd7f30e4109e8b24d618c38c9e1dc501002557d564db86ada80e539e3b11  /tmp/hbbs' | sha256sum -c - && chmod 0755 /tmp/hbbs
+
+FROM rustdesk/rustdesk-server:1.1.16
+COPY --from=verify /tmp/hbbs /usr/bin/hbbs

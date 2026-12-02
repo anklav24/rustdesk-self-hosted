@@ -1,6 +1,6 @@
 services:
   hbbs:
-    image: ${RUSTDESK_SERVER_IMAGE}
+    image: ${RUSTDESK_HBBS_IMAGE:-${RUSTDESK_SERVER_IMAGE}}
     container_name: rustdesk-rendezvous-server
     command: hbbs -r ${YOUR_DOMAIN_NAME}:${YOUR_PORT} -k _
     ports:

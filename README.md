@@ -35,6 +35,12 @@
   cat data/id_ed25519.pub
   ```
 
+- For signed-in desktop connections with the address book on x86-64 Linux, build the compatible ID server and set `RUSTDESK_HBBS_IMAGE=example/rustdesk-hbbs:1.1.16-securetcp` in `.env`. An empty value selects the standard server. The relay uses `RUSTDESK_SERVER_IMAGE`.
+
+  ```bash
+  docker build -t example/rustdesk-hbbs:1.1.16-securetcp - < Dockerfile.hbbs
+  ```
+
 - Start servers
 
   ```bash
