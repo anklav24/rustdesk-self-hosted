@@ -7,7 +7,8 @@
 - docker-compose
 - small vps
 - external ip address
-- domain name (optional)
+- domain name pointing to the server
+- Traefik with an external Docker network, an HTTPS entry point on TCP 443, and a certificate resolver for the address book
 - access to your router and firewall
 
 ## Setting-up
@@ -25,6 +26,13 @@
   ```bash
   cp .env.example .env
   vim .env
+  ```
+
+- Set the domain, published ports and Traefik settings in `.env`. For a new installation, start the RustDesk servers and copy the generated public key into `RUSTDESK_PUBLIC_KEY` in `.env`.
+
+  ```bash
+  docker-compose up -d hbbs hbbr
+  cat data/id_ed25519.pub
   ```
 
 - Start servers
@@ -46,7 +54,9 @@
   ```
 
   - Id server: YOUR_DOMAIN_NAME
-  - Key: SQJABZtnQkwpT1SJFkg14iuM2KhuVkeKOi+wCV6HI6A=  (Example)
+  - Key: the public key from `data/id_ed25519.pub`
+  - API server: `https://<YOUR_DOMAIN_NAME>`
+  - Address book administration: `https://<YOUR_DOMAIN_NAME>/_admin/`
 
 # Update
 

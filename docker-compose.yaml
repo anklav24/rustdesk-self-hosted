@@ -1,25 +1,55 @@
 services:
   hbbs:
-    image: rustdesk/rustdesk-server:latest
+    image: ${RUSTDESK_SERVER_IMAGE}
     container_name: rustdesk-rendezvous-server
     command: hbbs -r ${YOUR_DOMAIN_NAME}:${YOUR_PORT} -k _
     ports:
         - 21115:21115
-        - 21116:21116
-        - 21116:21116/udp
+        - "${RUSTDESK_ID_PORT}:21116"
+        - "${RUSTDESK_ID_PORT}:21116/udp"
         - 21118:21118
     volumes:
       - ./data:/root
     restart: always
 
   hbbr:
-    image: rustdesk/rustdesk-server:latest
+    image: ${RUSTDESK_SERVER_IMAGE}
     container_name: rustdesk-relay-server
     command: hbbr -k _
     ports:
-        - 21117:21117
+        - "${YOUR_PORT}:21117"
         - 21119:21119
     volumes:
       - ./data:/root
     restart: always
 
+  rustdesk-api:
+    image: ${RUSTDESK_API_IMAGE}
+    restart: unless-stopped
+    environment:
+      RUSTDESK_API_LANG: "${RUSTDESK_API_LANG}"
+      RUSTDESK_API_GORM_TYPE: sqlite
+      RUSTDESK_API_APP_REGISTER: "${RUSTDESK_API_REGISTER}"
+      RUSTDESK_API_APP_WEB_CLIENT: "${RUSTDESK_API_WEB_CLIENT}"
+      RUSTDESK_API_RUSTDESK_PERSONAL: "${RUSTDESK_API_PERSONAL}"
+      RUSTDESK_API_RUSTDESK_ID_SERVER: "${YOUR_DOMAIN_NAME}:${RUSTDESK_ID_PORT}"
+      RUSTDESK_API_RUSTDESK_RELAY_SERVER: "${YOUR_DOMAIN_NAME}:${YOUR_PORT}"
+      RUSTDESK_API_RUSTDESK_API_SERVER: "https://${YOUR_DOMAIN_NAME}"
+      RUSTDESK_API_RUSTDESK_KEY: "${RUSTDESK_PUBLIC_KEY:-}"
+    volumes:
+      - ./api-data:/app/data
+    networks:
+      - proxy
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: "${TRAEFIK_NETWORK}"
+      traefik.http.routers.rustdesk-api.rule: 'Host(`${YOUR_DOMAIN_NAME}`)${TRAEFIK_API_EXTRA_RULE:-}'
+      traefik.http.routers.rustdesk-api.entrypoints: "${TRAEFIK_HTTPS_ENTRYPOINT}"
+      traefik.http.routers.rustdesk-api.tls: "true"
+      traefik.http.routers.rustdesk-api.tls.certresolver: "${TRAEFIK_CERT_RESOLVER}"
+      traefik.http.services.rustdesk-api.loadbalancer.server.port: "21114"
+
+networks:
+  proxy:
+    external: true
+    name: "${TRAEFIK_NETWORK}"

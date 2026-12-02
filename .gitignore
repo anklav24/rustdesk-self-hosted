@@ -1,2 +1,7 @@
 .env*
 data
+api-data
+!.env.example
+/api-data/
+/.addressbook-admin-password
+/docker-compose.yaml.before-*
